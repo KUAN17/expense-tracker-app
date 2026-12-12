@@ -123,7 +123,7 @@ Router.register('ledger', (() => {
         ${tx.dimension ? `<span class="detail-label">開銷維度</span><span>${tx.dimension}</span>` : ''}
         ${tx.projectTag ? `<span class="detail-label">專案標籤</span><span>${Utils.esc(tx.projectTag)}</span>` : ''}
         <span class="detail-label">主分類</span><span>${Utils.esc(tx.category)}</span>
-        ${tx.memo ? `<span class="detail-label">明細</span><span>${Utils.esc(tx.memo)}</span>` : ''}
+        ${tx.memo ? `<span class="detail-label">明細</span><span class="detail-text">${Utils.esc(tx.memo)}</span>` : ''}
         <span class="detail-label">金額</span><span class="amount-primary">${Utils.formatMoney(tx.amount)}</span>
         <span class="detail-label">付款帳戶</span><span>${Utils.esc(tx.accountOut)}</span>
         ${tx.roleIn ? `<span class="detail-label">角色（入）</span><span>${Utils.esc(tx.roleIn)}</span>` : ''}
@@ -229,7 +229,7 @@ Router.register('ledger', (() => {
       ${transferFields}
       <div class="form-row">
         <label>備忘</label>
-        <input type="text" id="edit-memo" class="form-input" value="${Utils.esc(tx.memo)}" placeholder="（選填）">
+        <textarea id="edit-memo" class="form-input form-memo" rows="1" placeholder="（選填）">${Utils.esc(tx.memo)}</textarea>
       </div>
       <div class="modal-actions">
         <button class="btn btn-primary btn-sm" id="btn-save-edit">儲存</button>
@@ -239,6 +239,7 @@ Router.register('ledger', (() => {
     document.body.appendChild(modal);
     modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
     document.getElementById('btn-cancel-edit').addEventListener('click', () => modal.remove());
+    Utils.bindMemoField(document.getElementById('edit-memo'));
 
     if (isTransfer) {
       document.getElementById('edit-role-in').addEventListener('change', e => {

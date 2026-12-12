@@ -135,6 +135,27 @@ window.Utils = {
 
   el(id) { return document.getElementById(id); },
 
+  // 多行備註框依內容自動長高（備註本身仍是單行文字，換行只是顯示上的折行）
+  autoGrow(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 2 + 'px';
+  },
+
+  // 備註框：輸入時自動長高；Enter 不換行（試算表一格一行），貼上的換行轉成空格
+  bindMemoField(ta, onChange) {
+    if (!ta) return;
+    const sync = () => {
+      const v = ta.value.replace(/[\r\n]+/g, ' ');
+      if (v !== ta.value) ta.value = v;
+      Utils.autoGrow(ta);
+      if (onChange) onChange(ta.value);
+    };
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ta.blur(); } });
+    ta.addEventListener('input', sync);
+    requestAnimationFrame(() => Utils.autoGrow(ta));
+  },
+
   html(tag, attrs = {}, children = '') {
     const a = Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ');
     return `<${tag}${a ? ' ' + a : ''}>${children}</${tag}>`;
