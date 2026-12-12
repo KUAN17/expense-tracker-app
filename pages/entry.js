@@ -536,6 +536,11 @@ Router.register('entry', (() => {
       </div>`;
   }
 
+  // 備註欄用會自動長高的多行框：長明細（例如一張收據多個品項）能整段看到，不會被截掉
+  function memoFieldHtml(sh) {
+    return `<textarea id="inp-sheet-memo" class="form-input form-memo" rows="1" placeholder="選填" autocomplete="off">${Utils.esc(sh.memo || '')}</textarea>`;
+  }
+
   function buildCatMainPage(sh, memoChips) {
     const catChips = `<div class="sheet-cat-chips sheet-cat-scroll">${catOrder(sh.role).map(c =>
       `<button type="button" class="sheet-chip${sh.category === c ? ' active' : ''}" data-action="cat-switch" data-val="${c}">${CAT_ICONS[c] || ''} ${c}</button>`
@@ -547,7 +552,7 @@ Router.register('entry', (() => {
         ${catChips}
         ${memoChips}
         <div class="sheet-row"><label>備註</label>
-          <input type="text" id="inp-sheet-memo" class="form-input" placeholder="選填" value="${Utils.esc(sh.memo || '')}" autocomplete="off">
+          ${memoFieldHtml(sh)}
           ${payBtnHtml(sh)}
         </div>
       </div>
@@ -630,7 +635,7 @@ Router.register('entry', (() => {
         ${periodRow}
         <div class="sheet-row"><label>付款</label>${acctSelectHtml('sel-sheet-acct', sh.role, sh.account, true)}</div>
         <div class="sheet-row"><label>備註</label>
-          <input type="text" id="inp-sheet-memo" class="form-input" placeholder="選填" value="${Utils.esc(sh.memo || '')}" autocomplete="off">
+          ${memoFieldHtml(sh)}
         </div>
       </div>
       ${buildNumpadFooter(sh)}`;
@@ -652,7 +657,7 @@ Router.register('entry', (() => {
         <div class="sheet-row"><label>帳戶</label>${acctSelectHtml('sel-sheet-acct', sh.role, sh.account, true)}</div>
         ${memoChips}
         <div class="sheet-row"><label>備註</label>
-          <input type="text" id="inp-sheet-memo" class="form-input" placeholder="選填" value="${Utils.esc(sh.memo || '')}" autocomplete="off">
+          ${memoFieldHtml(sh)}
         </div>
       </div>
       ${buildNumpadFooter(sh)}`;
@@ -673,7 +678,7 @@ Router.register('entry', (() => {
         ${acctToggleSection(sh)}
         ${memoChips}
         <div class="sheet-row"><label>備註</label>
-          <input type="text" id="inp-sheet-memo" class="form-input" placeholder="選填" value="${Utils.esc(sh.memo || '')}" autocomplete="off">
+          ${memoFieldHtml(sh)}
           ${payBtnHtml(sh)}
         </div>
       </div>
@@ -714,7 +719,7 @@ Router.register('entry', (() => {
         </div>` : `
         ${memoChips}
         <div class="sheet-row"><label>備註</label>
-          <input type="text" id="inp-sheet-memo" class="form-input" placeholder="選填" value="${Utils.esc(sh.memo || '')}" autocomplete="off">
+          ${memoFieldHtml(sh)}
         </div>`}
       </div>
       ${buildNumpadFooter(sh, !!sh.repayBatch)}`;
@@ -1039,7 +1044,7 @@ Router.register('entry', (() => {
         else if (action === 'memo-chip') {
           _sh.memo = val;
           const inp = _sheetEl.querySelector('#inp-sheet-memo');
-          if (inp) inp.value = val;
+          if (inp) { inp.value = val; Utils.autoGrow(inp); inp.scrollIntoView({ block: 'nearest' }); }
           _sheetEl.querySelectorAll('[data-action="memo-chip"]').forEach(c =>
             c.classList.toggle('active', c.dataset.val === val));
         }
@@ -1058,7 +1063,7 @@ Router.register('entry', (() => {
       const mainInp = Utils.el('inp-date');
       if (mainInp) mainInp.value = _date;
     });
-    _sheetEl.querySelector('#inp-sheet-memo')?.addEventListener('input', e => { _sh.memo = e.target.value; });
+    Utils.bindMemoField(_sheetEl.querySelector('#inp-sheet-memo'), v => { _sh.memo = v; });
     _sheetEl.querySelector('#sel-sheet-role-head')?.addEventListener('change', e => applyRoleChange(e.target.value));
     _sheetEl.querySelector('#sel-sheet-acct')?.addEventListener('change', e => {
       _sh.account = e.target.value;
